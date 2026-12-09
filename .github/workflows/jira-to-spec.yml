@@ -19,10 +19,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Check existing Python
+        id: pycheck
+        continue-on-error: true
+        run: python --version
+
+      - name: Setup Python (only if missing)
+        if: steps.pycheck.outcome == 'failure'
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: python -m pip install --upgrade pip requests
@@ -64,7 +70,9 @@ jobs:
         run: python scripts/publish_confluence_doc.py
 
       - name: Upload generated artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: virtualization-output
           path: output/
+          if-no-files-found: ignore
